@@ -17,5 +17,9 @@ config.resolver.nodeModulesPaths = [
 ];
 // 3. Force Metro to resolve (sub)dependencies only from the `nodeModulesPaths`
 config.resolver.disableHierarchicalLookup = true;
+// 4. Add alias for monorepo packages
+config.resolver.alias = {
+  "@repo/ui": path.resolve(workspaceRoot, "packages/ui/src"),
+};
 
 module.exports = config;

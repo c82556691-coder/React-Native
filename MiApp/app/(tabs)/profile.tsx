@@ -7,14 +7,12 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { useAuth } from '../contexts/AuthContext';
+import { useRouter } from 'expo-router';
+import { useAuth } from '../../contexts/AuthContext';
 
-interface ProfileScreenProps {
-  navigation: any;
-}
-
-export default function ProfileScreen({ navigation }: ProfileScreenProps) {
+export default function ProfileScreen() {
   const { user, logout } = useAuth();
+  const router = useRouter();
 
   const handleLogout = () => {
     Alert.alert(
@@ -26,7 +24,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
           text: 'Cerrar Sesión', 
           onPress: () => {
             logout();
-            navigation.replace('Login');
+            router.replace('/login');
           }
         }
       ]
@@ -37,7 +35,7 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
     {
       title: 'Mis Pedidos',
       icon: '📦',
-      onPress: () => navigation.navigate('Orders')
+      onPress: () => router.push('/(tabs)/orders')
     },
     {
       title: 'Información Personal',

@@ -8,14 +8,12 @@ import {
   Image,
   Alert,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useCart, CartItem } from '../contexts/CartContext';
 
-interface CartScreenProps {
-  navigation: any;
-}
-
-export default function CartScreen({ navigation }: CartScreenProps) {
+export default function CartScreen() {
   const { items, removeFromCart, updateQuantity, getTotalPrice, clearCart } = useCart();
+  const router = useRouter();
 
   const handleQuantityChange = (item: CartItem, change: number) => {
     const newQuantity = item.quantity + change;
@@ -38,7 +36,7 @@ export default function CartScreen({ navigation }: CartScreenProps) {
       Alert.alert('Carrito vacío', 'Agrega productos antes de proceder al pago');
       return;
     }
-    navigation.navigate('Checkout');
+    router.push('/checkout');
   };
 
   const renderCartItem = ({ item }: { item: CartItem }) => (
@@ -83,7 +81,7 @@ export default function CartScreen({ navigation }: CartScreenProps) {
         <Text style={styles.emptyText}>Tu carrito está vacío</Text>
         <TouchableOpacity
           style={styles.shopButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
         >
           <Text style={styles.shopButtonText}>Ir de compras</Text>
         </TouchableOpacity>
@@ -93,25 +91,6 @@ export default function CartScreen({ navigation }: CartScreenProps) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mi Carrito</Text>
-        <TouchableOpacity
-          style={styles.clearButton}
-          onPress={() => {
-            Alert.alert(
-              'Vaciar carrito',
-              '¿Estás seguro de que quieres vaciar el carrito?',
-              [
-                { text: 'Cancelar', style: 'cancel' },
-                { text: 'Vaciar', onPress: clearCart }
-              ]
-            );
-          }}
-        >
-          <Text style={styles.clearButtonText}>Vaciar</Text>
-        </TouchableOpacity>
-      </View>
-
       <FlatList
         data={items}
         renderItem={renderCartItem}
@@ -140,37 +119,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    backgroundColor: 'white',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  clearButton: {
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FF3B30',
-  },
-  clearButtonText: {
-    color: '#FF3B30',
-    fontWeight: 'bold',
   },
   cartList: {
     padding: 15,

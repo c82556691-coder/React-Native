@@ -10,13 +10,10 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 
-interface LoginScreenProps {
-  navigation: any;
-}
-
-export default function LoginScreen({ navigation }: LoginScreenProps) {
+export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLogin, setIsLogin] = useState(true);
@@ -24,6 +21,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
   const [loading, setLoading] = useState(false);
   
   const { login, register } = useAuth();
+  const router = useRouter();
 
   const handleSubmit = async () => {
     if (!email || !password) {
@@ -53,7 +51,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       }
 
       if (success) {
-        navigation.replace('Main');
+        router.replace('/(tabs)');
       } else {
         Alert.alert('Error', 'Credenciales inválidas');
       }

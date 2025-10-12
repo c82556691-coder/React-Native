@@ -6,12 +6,11 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 
-interface OrdersScreenProps {
-  navigation: any;
-}
-
-export default function OrdersScreen({ navigation }: OrdersScreenProps) {
+export default function OrdersScreen() {
+  const router = useRouter();
+  
   // Simulamos algunos pedidos de ejemplo
   const orders = [
     {
@@ -41,7 +40,7 @@ export default function OrdersScreen({ navigation }: OrdersScreenProps) {
           <Text style={styles.emptyText}>No tienes pedidos aún</Text>
           <TouchableOpacity
             style={styles.shopButton}
-            onPress={() => navigation.navigate('Products')}
+            onPress={() => router.push('/(tabs)')}
           >
             <Text style={styles.shopButtonText}>Ir de compras</Text>
           </TouchableOpacity>
@@ -81,7 +80,7 @@ export default function OrdersScreen({ navigation }: OrdersScreenProps) {
       <View style={styles.actionsContainer}>
         <TouchableOpacity
           style={styles.continueButton}
-          onPress={() => navigation.navigate('Products')}
+          onPress={() => router.push('/(tabs)')}
         >
           <Text style={styles.continueButtonText}>Seguir Comprando</Text>
         </TouchableOpacity>

@@ -9,14 +9,12 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useCart } from '../contexts/CartContext';
 
-interface CheckoutScreenProps {
-  navigation: any;
-}
-
-export default function CheckoutScreen({ navigation }: CheckoutScreenProps) {
+export default function CheckoutScreen() {
   const { items, getTotalPrice, clearCart } = useCart();
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   
   // Datos de envío
@@ -94,11 +92,11 @@ export default function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           [
             {
               text: 'Seguir Comprando',
-              onPress: () => navigation.navigate('Products')
+              onPress: () => router.push('/(tabs)')
             },
             {
               text: 'Ver Mis Pedidos',
-              onPress: () => navigation.navigate('Orders')
+              onPress: () => router.push('/(tabs)/orders')
             }
           ]
         );
@@ -118,10 +116,6 @@ export default function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Finalizar Compra</Text>
-      </View>
-
       {/* Resumen del pedido */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Resumen del Pedido</Text>
@@ -249,24 +243,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
-  },
-  header: {
-    padding: 20,
-    backgroundColor: 'white',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    textAlign: 'center',
   },
   section: {
     backgroundColor: 'white',

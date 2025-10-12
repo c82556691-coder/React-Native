@@ -5,14 +5,20 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  Image,
-  TextInput,
   ScrollView,
+  StatusBar,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { products, categories } from '../../data/products';
 import { useCart, Product } from '../../contexts/CartContext';
+import { Colors, Spacing, BorderRadius, FontSizes, Shadows } from '../../constants/theme';
 import Toast from 'react-native-toast-message';
+import ProductCard from '../../components/ProductCard';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
 
 export default function ProductsScreen() {
   const [selectedCategory, setSelectedCategory] = useState('Todos');
@@ -30,78 +36,100 @@ export default function ProductsScreen() {
     addToCart(product);
     Toast.show({
       type: 'success',
-      text1: 'Producto agregado',
+      text1: '🛒 Producto agregado',
       text2: `${product.name} se agregó al carrito`,
       position: 'bottom',
+      visibilityTime: 2000,
+      topOffset: 60,
     });
   };
 
-  const renderProduct = ({ item }: { item: Product }) => (
-    <View style={styles.productCard}>
-      <Image source={{ uri: item.image }} style={styles.productImage} />
-      <View style={styles.productInfo}>
-        <Text style={styles.productName}>{item.name}</Text>
-        <Text style={styles.productDescription} numberOfLines={2}>
-          {item.description}
-        </Text>
-        <Text style={styles.productPrice}>${item.price}</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => handleAddToCart(item)}
-        >
-          <Text style={styles.addButtonText}>Agregar al Carrito</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+  const renderProduct = ({ item, index }: { item: Product; index: number }) => (
+    <Animated.View entering={FadeInDown.delay(index * 100)}>
+      <ProductCard
+        product={item}
+        onAddToCart={handleAddToCart}
+      />
+    </Animated.View>
   );
 
-  const renderCategory = (category: string) => (
-    <TouchableOpacity
-      key={category}
-      style={[
-        styles.categoryButton,
-        selectedCategory === category && styles.categoryButtonActive
-      ]}
-      onPress={() => setSelectedCategory(category)}
-    >
-      <Text style={[
-        styles.categoryText,
-        selectedCategory === category && styles.categoryTextActive
-      ]}>
-        {category}
-      </Text>
-    </TouchableOpacity>
+  const renderCategory = (category: string, index: number) => (
+    <Animated.View key={category} entering={FadeInUp.delay(index * 50)}>
+      <TouchableOpacity
+        style={[
+          styles.categoryButton,
+          selectedCategory === category && styles.categoryButtonActive
+        ]}
+        onPress={() => setSelectedCategory(category)}
+        activeOpacity={0.7}
+      >
+        {selectedCategory === category ? (
+          <LinearGradient
+            colors={[Colors.primary, Colors.primaryDark]}
+            style={styles.categoryGradient}
+          >
+            <Text style={styles.categoryTextActive}>{category}</Text>
+          </LinearGradient>
+        ) : (
+          <Text style={styles.categoryText}>{category}</Text>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
   );
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tienda Virtual</Text>
-        <TouchableOpacity
-          style={styles.cartButton}
-          onPress={() => router.push('/cart')}
-        >
-          <Text style={styles.cartButtonText}>
-            🛒 ({getTotalItems()})
+      <StatusBar barStyle="light-content" backgroundColor={Colors.primary} />
+      
+      {/* Header con gradiente */}
+      <LinearGradient
+        colors={[Colors.primary, Colors.primaryDark]}
+        style={styles.header}
+      >
+        <Animated.View entering={FadeInDown} style={styles.headerContent}>
+          <View style={styles.headerTop}>
+            <Text style={styles.headerTitle}>Tienda Virtual</Text>
+            <TouchableOpacity
+              style={styles.cartButton}
+              onPress={() => router.push('/cart')}
+              activeOpacity={0.8}
+            >
+              <BlurView intensity={20} style={styles.cartBlur}>
+                <Text style={styles.cartButtonText}>
+                  🛒 {getTotalItems()}
+                </Text>
+              </BlurView>
+            </TouchableOpacity>
+          </View>
+          
+          <Text style={styles.headerSubtitle}>
+            Descubre productos increíbles
           </Text>
-        </TouchableOpacity>
+        </Animated.View>
+      </LinearGradient>
+
+      {/* Buscador mejorado */}
+      <View style={styles.searchContainer}>
+        <Input
+          placeholder="Buscar productos..."
+          value={searchText}
+          onChangeText={setSearchText}
+          leftIcon={<Text style={styles.searchIcon}>🔍</Text>}
+          containerStyle={styles.searchInputContainer}
+        />
       </View>
 
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Buscar productos..."
-        value={searchText}
-        onChangeText={setSearchText}
-      />
-
+      {/* Categorías con animación */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.categoriesContainer}
+        contentContainerStyle={styles.categoriesContent}
       >
-        {categories.map(renderCategory)}
+        {categories.map((category, index) => renderCategory(category, index))}
       </ScrollView>
 
+      {/* Lista de productos mejorada */}
       <FlatList
         data={filteredProducts}
         renderItem={renderProduct}
@@ -110,6 +138,7 @@ export default function ProductsScreen() {
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.productsList}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
       />
     </View>
   );
@@ -118,135 +147,107 @@ export default function ProductsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.background,
   },
+  
+  // Header mejorado
   header: {
+    paddingTop: 50,
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+  },
+  headerContent: {
+    gap: Spacing.sm,
+  },
+  headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: 'white',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: FontSizes.xxxl,
+    fontWeight: '800',
+    color: 'white',
   },
+  headerSubtitle: {
+    fontSize: FontSizes.md,
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontWeight: '500',
+  },
+  
+  // Botón de carrito mejorado
   cartButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: BorderRadius.full,
+    overflow: 'hidden',
+  },
+  cartBlur: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
   },
   cartButtonText: {
     color: 'white',
-    fontWeight: 'bold',
+    fontWeight: '700',
+    fontSize: FontSizes.sm,
   },
-  searchInput: {
-    margin: 15,
-    padding: 15,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    fontSize: 16,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+  
+  // Búsqueda mejorada
+  searchContainer: {
+    paddingHorizontal: Spacing.lg,
+    marginTop: -Spacing.lg,
+    marginBottom: Spacing.md,
+    zIndex: 1,
   },
+  searchInputContainer: {
+    marginBottom: 0,
+    ...Shadows.medium,
+  },
+  searchIcon: {
+    fontSize: FontSizes.lg,
+  },
+  
+  // Categorías mejoradas
   categoriesContainer: {
-    paddingHorizontal: 15,
-    marginBottom: 10,
+    marginBottom: Spacing.md,
+  },
+  categoriesContent: {
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.sm,
   },
   categoryButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    marginRight: 10,
-    backgroundColor: 'white',
-    borderRadius: 20,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.full,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
+    ...Shadows.small,
   },
   categoryButtonActive: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    borderColor: 'transparent',
+  },
+  categoryGradient: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
   },
   categoryText: {
-    color: '#666',
-    fontWeight: '500',
+    color: Colors.textSecondary,
+    fontWeight: '600',
+    fontSize: FontSizes.sm,
   },
   categoryTextActive: {
     color: 'white',
-    fontWeight: 'bold',
+    fontWeight: '700',
+    fontSize: FontSizes.sm,
   },
+  
+  // Lista de productos
   productsList: {
-    padding: 15,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xxl,
   },
   row: {
     justifyContent: 'space-between',
-  },
-  productCard: {
-    flex: 1,
-    backgroundColor: 'white',
-    borderRadius: 15,
-    marginBottom: 15,
-    marginHorizontal: 5,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  productImage: {
-    width: '100%',
-    height: 150,
-    borderTopLeftRadius: 15,
-    borderTopRightRadius: 15,
-    resizeMode: 'cover',
-  },
-  productInfo: {
-    padding: 15,
-  },
-  productName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 5,
-    color: '#333',
-  },
-  productDescription: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 10,
-    lineHeight: 16,
-  },
-  productPrice: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#007AFF',
-    marginBottom: 10,
-  },
-  addButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  addButtonText: {
-    color: 'white',
-    textAlign: 'center',
-    fontWeight: 'bold',
   },
 });

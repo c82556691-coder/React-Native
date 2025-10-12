@@ -2,16 +2,21 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StatusBar,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useAuth } from '../contexts/AuthContext';
+import { Colors, Spacing, BorderRadius, FontSizes, Shadows } from '../constants/theme';
+import Input from '../components/ui/Input';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -63,140 +68,176 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={styles.formContainer}>
-          <Text style={styles.title}>
-            {isLogin ? 'Iniciar Sesión' : 'Registrarse'}
-          </Text>
-          
-          <Text style={styles.subtitle}>
-            {isLogin ? 'Bienvenido de vuelta' : 'Crea tu cuenta'}
-          </Text>
-
-          {!isLogin && (
-            <TextInput
-              style={styles.input}
-              placeholder="Nombre completo"
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-            />
-          )}
-
-          <TextInput
-            style={styles.input}
-            placeholder="Correo electrónico"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-
-          <TextInput
-            style={styles.input}
-            placeholder="Contraseña"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleSubmit}
-            disabled={loading}
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={Colors.primary} />
+      
+      {/* Fondo con gradiente */}
+      <LinearGradient
+        colors={[Colors.primary, Colors.primaryDark]}
+        style={styles.background}
+      >
+        <KeyboardAvoidingView 
+          style={styles.keyboardContainer} 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <ScrollView 
+            contentContainerStyle={styles.scrollContainer}
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.buttonText}>
-              {loading ? 'Cargando...' : (isLogin ? 'Iniciar Sesión' : 'Registrarse')}
-            </Text>
-          </TouchableOpacity>
+            {/* Header animado */}
+            <Animated.View entering={FadeInUp} style={styles.header}>
+              <Text style={styles.logo}>🛍️</Text>
+              <Text style={styles.appName}>Tienda Virtual</Text>
+              <Text style={styles.tagline}>Tu tienda favorita</Text>
+            </Animated.View>
 
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => setIsLogin(!isLogin)}
-          >
-            <Text style={styles.switchText}>
-              {isLogin 
-                ? '¿No tienes cuenta? Regístrate' 
-                : '¿Ya tienes cuenta? Inicia sesión'
-              }
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            {/* Formulario */}
+            <Animated.View entering={FadeInDown.delay(200)}>
+              <Card style={styles.formCard} shadow="large">
+                <Text style={styles.title}>
+                  {isLogin ? 'Iniciar Sesión' : 'Registrarse'}
+                </Text>
+                
+                <Text style={styles.subtitle}>
+                  {isLogin ? 'Bienvenido de vuelta' : 'Crea tu cuenta nueva'}
+                </Text>
+
+                {!isLogin && (
+                  <Input
+                    label="Nombre completo"
+                    placeholder="Ingresa tu nombre"
+                    value={name}
+                    onChangeText={setName}
+                    autoCapitalize="words"
+                    leftIcon={<Text style={styles.inputIcon}>👤</Text>}
+                  />
+                )}
+
+                <Input
+                  label="Correo electrónico"
+                  placeholder="ejemplo@correo.com"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  leftIcon={<Text style={styles.inputIcon}>📧</Text>}
+                />
+
+                <Input
+                  label="Contraseña"
+                  placeholder="Mínimo 6 caracteres"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  leftIcon={<Text style={styles.inputIcon}>🔒</Text>}
+                />
+
+                <Button
+                  title={loading ? 'Cargando...' : (isLogin ? 'Iniciar Sesión' : 'Registrarse')}
+                  onPress={handleSubmit}
+                  loading={loading}
+                  disabled={loading}
+                  style={styles.submitButton}
+                />
+
+                <Button
+                  title={isLogin 
+                    ? '¿No tienes cuenta? Regístrate' 
+                    : '¿Ya tienes cuenta? Inicia sesión'
+                  }
+                  onPress={() => setIsLogin(!isLogin)}
+                  variant="ghost"
+                  style={styles.switchButton}
+                />
+              </Card>
+            </Animated.View>
+
+            {/* Footer */}
+            <Animated.View entering={FadeInUp.delay(400)} style={styles.footer}>
+              <Text style={styles.footerText}>
+                Al continuar, aceptas nuestros términos y condiciones
+              </Text>
+            </Animated.View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+  },
+  background: {
+    flex: 1,
+  },
+  keyboardContainer: {
+    flex: 1,
   },
   scrollContainer: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
+    padding: Spacing.lg,
   },
-  formContainer: {
-    backgroundColor: 'white',
-    padding: 30,
-    borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+  
+  // Header
+  header: {
+    alignItems: 'center',
+    marginBottom: Spacing.xxl,
+  },
+  logo: {
+    fontSize: 60,
+    marginBottom: Spacing.sm,
+  },
+  appName: {
+    fontSize: FontSizes.xxxl,
+    fontWeight: '800',
+    color: 'white',
+    marginBottom: Spacing.xs,
+  },
+  tagline: {
+    fontSize: FontSizes.md,
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontWeight: '500',
+  },
+  
+  // Formulario
+  formCard: {
+    marginBottom: Spacing.xl,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: FontSizes.xxl,
+    fontWeight: '700',
     textAlign: 'center',
-    marginBottom: 10,
-    color: '#333',
+    marginBottom: Spacing.sm,
+    color: Colors.text,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     textAlign: 'center',
-    marginBottom: 30,
-    color: '#666',
+    marginBottom: Spacing.xl,
+    color: Colors.textSecondary,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
+  inputIcon: {
+    fontSize: FontSizes.lg,
   },
-  button: {
-    backgroundColor: '#007AFF',
-    padding: 15,
-    borderRadius: 10,
-    marginTop: 10,
-  },
-  buttonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  buttonText: {
-    color: 'white',
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: 'bold',
+  submitButton: {
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   switchButton: {
-    marginTop: 20,
+    marginTop: Spacing.sm,
   },
-  switchText: {
-    color: '#007AFF',
+  
+  // Footer
+  footer: {
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: FontSizes.xs,
+    color: 'rgba(255, 255, 255, 0.7)',
     textAlign: 'center',
-    fontSize: 16,
+    lineHeight: 18,
   },
 });

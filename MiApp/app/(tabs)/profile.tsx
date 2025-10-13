@@ -40,27 +40,37 @@ export default function ProfileScreen() {
     {
       title: 'Información Personal',
       icon: '👤',
-      onPress: () => Alert.alert('Próximamente', 'Esta función estará disponible pronto')
+      onPress: () => router.push('/personal-info')
     },
     {
       title: 'Direcciones',
       icon: '📍',
-      onPress: () => Alert.alert('Próximamente', 'Esta función estará disponible pronto')
+      onPress: () => router.push('/addresses')
     },
     {
       title: 'Métodos de Pago',
       icon: '💳',
-      onPress: () => Alert.alert('Próximamente', 'Esta función estará disponible pronto')
+      onPress: () => router.push('/payment-methods')
     },
     {
       title: 'Configuración',
       icon: '⚙️',
-      onPress: () => Alert.alert('Próximamente', 'Esta función estará disponible pronto')
+      onPress: () => router.push('/settings')
+    },
+    {
+      title: 'Contacto',
+      icon: '📞',
+      onPress: () => router.push('/contact')
     },
     {
       title: 'Ayuda y Soporte',
       icon: '❓',
-      onPress: () => Alert.alert('Ayuda', 'Contacta con nuestro equipo de soporte en support@tienda.com')
+      onPress: () => router.push('/support')
+    },
+    {
+      title: 'Quejas y Sugerencias',
+      icon: '💬',
+      onPress: () => router.push('/feedback')
     }
   ];
 

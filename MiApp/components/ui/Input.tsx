@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSizes.sm,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.text,
     marginBottom: Spacing.xs,
   },
@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: FontSizes.md,
+    fontWeight: '600',
     color: Colors.text,
     paddingVertical: Spacing.md,
   },

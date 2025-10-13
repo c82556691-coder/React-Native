@@ -2,111 +2,48 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
-  ScrollView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useCart } from '../contexts/CartContext';
+import { Colors, Spacing, FontSizes } from '../constants/theme';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
 
 export default function CheckoutScreen() {
   const { items, getTotalPrice, clearCart } = useCart();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  
-  // Datos de envío
-  const [shippingData, setShippingData] = useState({
-    fullName: '',
-    address: '',
-    city: '',
-    postalCode: '',
-    phone: '',
-  });
-
-  // Datos de pago
-  const [paymentData, setPaymentData] = useState({
-    cardNumber: '',
-    expiryDate: '',
-    cvv: '',
-    cardName: '',
-  });
-
-  const handleInputChange = (section: 'shipping' | 'payment', field: string, value: string) => {
-    if (section === 'shipping') {
-      setShippingData(prev => ({ ...prev, [field]: value }));
-    } else {
-      setPaymentData(prev => ({ ...prev, [field]: value }));
-    }
-  };
-
-  const validateForm = () => {
-    // Validar datos de envío
-    const shippingFields = Object.values(shippingData);
-    if (shippingFields.some(field => !field.trim())) {
-      Alert.alert('Error', 'Por favor completa todos los datos de envío');
-      return false;
-    }
-
-    // Validar datos de pago
-    const paymentFields = Object.values(paymentData);
-    if (paymentFields.some(field => !field.trim())) {
-      Alert.alert('Error', 'Por favor completa todos los datos de pago');
-      return false;
-    }
-
-    // Validar formato de tarjeta
-    if (paymentData.cardNumber.length < 16) {
-      Alert.alert('Error', 'Número de tarjeta inválido');
-      return false;
-    }
-
-    if (paymentData.cvv.length < 3) {
-      Alert.alert('Error', 'CVV inválido');
-      return false;
-    }
-
-    return true;
-  };
 
   const processPayment = async () => {
-    if (!validateForm()) return;
-
     setLoading(true);
 
     try {
-      // Simular procesamiento de pago
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      // Simular procesamiento de pago (2 segundos)
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // Simular éxito del pago
-      const success = Math.random() > 0.1; // 90% de éxito
-
-      if (success) {
-        clearCart();
-        
-        Alert.alert(
-          '¡Compra Finalizada!',
-          `Tu pedido ha sido procesado exitosamente.\n\nTotal: $${getTotalPrice().toFixed(2)}\n\n¿Deseas seguir comprando?`,
-          [
-            {
-              text: 'Seguir Comprando',
-              onPress: () => router.push('/(tabs)')
-            },
-            {
-              text: 'Ver Mis Pedidos',
-              onPress: () => router.push('/(tabs)/orders')
-            }
-          ]
-        );
-      } else {
-        Alert.alert(
-          'Error en el Pago',
-          'Hubo un problema procesando tu pago. Por favor verifica tus datos e intenta nuevamente.',
-          [{ text: 'OK' }]
-        );
-      }
+      // Limpiar carrito
+      clearCart();
+      
+      // Mostrar mensaje de éxito
+      Alert.alert(
+        '🎉 ¡Compra Finalizada!',
+        `Tu pedido ha sido procesado exitosamente.\n\nTotal pagado: $${getTotalPrice().toFixed(2)}\n\n¿Deseas seguir comprando?`,
+        [
+          {
+            text: 'Seguir Comprando',
+            onPress: () => router.push('/(tabs)')
+          },
+          {
+            text: 'Ver Mis Pedidos',
+            onPress: () => router.push('/(tabs)/orders')
+          }
+        ]
+      );
     } catch (error) {
       Alert.alert('Error', 'Ocurrió un error procesando el pago');
     } finally {
@@ -115,235 +52,168 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Resumen del pedido */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Resumen del Pedido</Text>
-        {items.map(item => (
-          <View key={item.id} style={styles.orderItem}>
-            <Text style={styles.itemName}>{item.name}</Text>
-            <Text style={styles.itemDetails}>
-              {item.quantity} x ${item.price} = ${(item.quantity * item.price).toFixed(2)}
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[Colors.primary, Colors.primaryDark]}
+        style={styles.background}
+      >
+        <View style={styles.content}>
+          {/* Header */}
+          <Animated.View entering={FadeInUp} style={styles.header}>
+            <Text style={styles.headerTitle}>💳 Finalizar Compra</Text>
+            <Text style={styles.headerSubtitle}>
+              Confirma tu pedido y procede al pago
             </Text>
-          </View>
-        ))}
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Total:</Text>
-          <Text style={styles.totalAmount}>${getTotalPrice().toFixed(2)}</Text>
+          </Animated.View>
+
+          {/* Resumen del pedido */}
+          <Animated.View entering={FadeInDown.delay(200)}>
+            <Card style={styles.orderCard}>
+              <Text style={styles.sectionTitle}>📦 Resumen del Pedido</Text>
+              
+              {items.map(item => (
+                <View key={item.id} style={styles.orderItem}>
+                  <Text style={styles.itemName}>{item.name}</Text>
+                  <Text style={styles.itemDetails}>
+                    {item.quantity} x ${item.price} = ${(item.quantity * item.price).toFixed(2)}
+                  </Text>
+                </View>
+              ))}
+              
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>Total a Pagar:</Text>
+                <Text style={styles.totalAmount}>${getTotalPrice().toFixed(2)}</Text>
+              </View>
+            </Card>
+          </Animated.View>
+
+          {/* Información de pago */}
+          <Animated.View entering={FadeInDown.delay(400)}>
+            <Card style={styles.paymentCard}>
+              <Text style={styles.paymentTitle}>🔒 Pago Seguro</Text>
+              <Text style={styles.paymentDescription}>
+                Tu pago será procesado de forma segura. Al confirmar, aceptas nuestros términos y condiciones.
+              </Text>
+              
+              <Button
+                title={loading ? 'Procesando Pago...' : `Pagar $${getTotalPrice().toFixed(2)}`}
+                onPress={processPayment}
+                loading={loading}
+                disabled={loading}
+                style={styles.payButton}
+                icon={loading ? <ActivityIndicator color="white" size="small" /> : <Text style={styles.payIcon}>💳</Text>}
+              />
+            </Card>
+          </Animated.View>
         </View>
-      </View>
-
-      {/* Datos de envío */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Datos de Envío</Text>
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Nombre completo"
-          value={shippingData.fullName}
-          onChangeText={(value) => handleInputChange('shipping', 'fullName', value)}
-        />
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Dirección completa"
-          value={shippingData.address}
-          onChangeText={(value) => handleInputChange('shipping', 'address', value)}
-        />
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Ciudad"
-          value={shippingData.city}
-          onChangeText={(value) => handleInputChange('shipping', 'city', value)}
-        />
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Código postal"
-          value={shippingData.postalCode}
-          onChangeText={(value) => handleInputChange('shipping', 'postalCode', value)}
-          keyboardType="numeric"
-        />
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Teléfono"
-          value={shippingData.phone}
-          onChangeText={(value) => handleInputChange('shipping', 'phone', value)}
-          keyboardType="phone-pad"
-        />
-      </View>
-
-      {/* Datos de pago */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Datos de Pago</Text>
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Número de tarjeta"
-          value={paymentData.cardNumber}
-          onChangeText={(value) => handleInputChange('payment', 'cardNumber', value.replace(/\s/g, ''))}
-          keyboardType="numeric"
-          maxLength={16}
-        />
-        
-        <View style={styles.row}>
-          <TextInput
-            style={[styles.input, styles.halfInput]}
-            placeholder="MM/AA"
-            value={paymentData.expiryDate}
-            onChangeText={(value) => handleInputChange('payment', 'expiryDate', value)}
-            maxLength={5}
-          />
-          
-          <TextInput
-            style={[styles.input, styles.halfInput]}
-            placeholder="CVV"
-            value={paymentData.cvv}
-            onChangeText={(value) => handleInputChange('payment', 'cvv', value)}
-            keyboardType="numeric"
-            maxLength={4}
-            secureTextEntry
-          />
-        </View>
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Nombre en la tarjeta"
-          value={paymentData.cardName}
-          onChangeText={(value) => handleInputChange('payment', 'cardName', value)}
-        />
-      </View>
-
-      {/* Botón de pago */}
-      <View style={styles.paymentSection}>
-        <TouchableOpacity
-          style={[styles.payButton, loading && styles.payButtonDisabled]}
-          onPress={processPayment}
-          disabled={loading}
-        >
-          {loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator color="white" />
-              <Text style={styles.payButtonText}>Procesando...</Text>
-            </View>
-          ) : (
-            <Text style={styles.payButtonText}>
-              Pagar ${getTotalPrice().toFixed(2)}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
-  section: {
-    backgroundColor: 'white',
-    margin: 15,
-    padding: 20,
-    borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+  background: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    padding: Spacing.lg,
+    justifyContent: 'center',
+  },
+  
+  // Header
+  header: {
+    alignItems: 'center',
+    marginBottom: Spacing.xxl,
+  },
+  headerTitle: {
+    fontSize: FontSizes.xxxl,
+    fontWeight: '800',
+    color: 'white',
+    textAlign: 'center',
+    marginBottom: Spacing.sm,
+  },
+  headerSubtitle: {
+    fontSize: FontSizes.md,
+    color: 'rgba(255, 255, 255, 0.8)',
+    textAlign: 'center',
+  },
+  
+  // Resumen del pedido
+  orderCard: {
+    marginBottom: Spacing.xl,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 15,
+    fontSize: FontSizes.xl,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: Spacing.md,
   },
   orderItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 5,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: Colors.border,
   },
   itemName: {
     flex: 1,
-    fontSize: 14,
-    color: '#333',
+    fontSize: FontSizes.md,
+    fontWeight: '600',
+    color: Colors.text,
   },
   itemDetails: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: FontSizes.sm,
+    color: Colors.textSecondary,
   },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 15,
-    paddingTop: 15,
+    marginTop: Spacing.md,
+    paddingTop: Spacing.md,
     borderTopWidth: 2,
-    borderTopColor: '#007AFF',
+    borderTopColor: Colors.primary,
   },
   totalLabel: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
+    fontSize: FontSizes.lg,
+    fontWeight: '700',
+    color: Colors.text,
   },
   totalAmount: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#007AFF',
+    fontSize: FontSizes.xl,
+    fontWeight: '800',
+    color: Colors.primary,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
+  
+  // Información de pago
+  paymentCard: {
+    alignItems: 'center',
   },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  paymentTitle: {
+    fontSize: FontSizes.xl,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: Spacing.sm,
+    textAlign: 'center',
   },
-  halfInput: {
-    flex: 0.48,
-  },
-  paymentSection: {
-    padding: 20,
+  paymentDescription: {
+    fontSize: FontSizes.sm,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: Spacing.xl,
   },
   payButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 18,
-    borderRadius: 10,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 3.84,
-    elevation: 5,
+    width: '100%',
+    marginTop: Spacing.md,
   },
-  payButtonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  payButtonText: {
-    color: 'white',
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  loadingContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+  payIcon: {
+    fontSize: FontSizes.lg,
+    marginRight: Spacing.sm,
   },
 });

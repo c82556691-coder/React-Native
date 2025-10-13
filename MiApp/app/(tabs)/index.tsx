@@ -1,98 +1,253 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  StatusBar,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { products, categories } from '../../data/products';
+import { useCart, Product } from '../../contexts/CartContext';
+import { Colors, Spacing, BorderRadius, FontSizes, Shadows } from '../../constants/theme';
+import Toast from 'react-native-toast-message';
+import ProductCard from '../../components/ProductCard';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function ProductsScreen() {
+  const [selectedCategory, setSelectedCategory] = useState('Todos');
+  const [searchText, setSearchText] = useState('');
+  const { addToCart, getTotalItems } = useCart();
+  const router = useRouter();
 
-export default function HomeScreen() {
+  const filteredProducts = products.filter(product => {
+    const matchesCategory = selectedCategory === 'Todos' || product.category === selectedCategory;
+    const matchesSearch = product.name.toLowerCase().includes(searchText.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const handleAddToCart = (product: Product) => {
+    addToCart(product);
+    Toast.show({
+      type: 'success',
+      text1: '🛒 Producto agregado',
+      text2: `${product.name} se agregó al carrito`,
+      position: 'bottom',
+      visibilityTime: 2000,
+      topOffset: 60,
+    });
+  };
+
+  const renderProduct = ({ item, index }: { item: Product; index: number }) => (
+    <Animated.View entering={FadeInDown.delay(index * 100)}>
+      <ProductCard
+        product={item}
+        onAddToCart={handleAddToCart}
+      />
+    </Animated.View>
+  );
+
+  const renderCategory = (category: string, index: number) => (
+    <Animated.View key={category} entering={FadeInUp.delay(index * 50)}>
+      <TouchableOpacity
+        style={[
+          styles.categoryButton,
+          selectedCategory === category && styles.categoryButtonActive
+        ]}
+        onPress={() => setSelectedCategory(category)}
+        activeOpacity={0.7}
+      >
+        {selectedCategory === category ? (
+          <LinearGradient
+            colors={[Colors.primary, Colors.primaryDark]}
+            style={styles.categoryGradient}
+          >
+            <Text style={styles.categoryTextActive}>{category}</Text>
+          </LinearGradient>
+        ) : (
+          <Text style={styles.categoryText}>{category}</Text>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={Colors.primary} />
+      
+      {/* Header con gradiente */}
+      <LinearGradient
+        colors={[Colors.primary, Colors.primaryDark]}
+        style={styles.header}
+      >
+        <Animated.View entering={FadeInDown} style={styles.headerContent}>
+          <View style={styles.headerTop}>
+            <Text style={styles.headerTitle}>Tienda Virtual</Text>
+            <TouchableOpacity
+              style={styles.cartButton}
+              onPress={() => router.push('/cart')}
+              activeOpacity={0.8}
+            >
+              <BlurView intensity={20} style={styles.cartBlur}>
+                <Text style={styles.cartButtonText}>
+                  🛒 {getTotalItems()}
+                </Text>
+              </BlurView>
+            </TouchableOpacity>
+          </View>
+          
+          <Text style={styles.headerSubtitle}>
+            Descubre productos increíbles
+          </Text>
+        </Animated.View>
+      </LinearGradient>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Buscador mejorado */}
+      <View style={styles.searchContainer}>
+        <Input
+          placeholder="Buscar productos..."
+          value={searchText}
+          onChangeText={setSearchText}
+          leftIcon={<Text style={styles.searchIcon}>🔍</Text>}
+          containerStyle={styles.searchInputContainer}
+        />
+      </View>
+
+      {/* Categorías con animación */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoriesContainer}
+        contentContainerStyle={styles.categoriesContent}
+      >
+        {categories.map((category, index) => renderCategory(category, index))}
+      </ScrollView>
+
+      {/* Lista de productos mejorada */}
+      <FlatList
+        data={filteredProducts}
+        renderItem={renderProduct}
+        keyExtractor={item => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.productsList}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  
+  // Header mejorado
+  header: {
+    paddingTop: 50,
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+  },
+  headerContent: {
+    gap: Spacing.sm,
+  },
+  headerTop: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerTitle: {
+    fontSize: FontSizes.xxxl,
+    fontWeight: '800',
+    color: 'white',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  headerSubtitle: {
+    fontSize: FontSizes.md,
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontWeight: '500',
+  },
+  
+  // Botón de carrito mejorado
+  cartButton: {
+    borderRadius: BorderRadius.full,
+    overflow: 'hidden',
+  },
+  cartBlur: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+  },
+  cartButtonText: {
+    color: 'white',
+    fontWeight: '700',
+    fontSize: FontSizes.sm,
+  },
+  
+  // Búsqueda mejorada
+  searchContainer: {
+    paddingHorizontal: Spacing.lg,
+    marginTop: -Spacing.lg,
+    marginBottom: Spacing.md,
+    zIndex: 1,
+  },
+  searchInputContainer: {
+    marginBottom: 0,
+    ...Shadows.medium,
+  },
+  searchIcon: {
+    fontSize: FontSizes.lg,
+  },
+  
+  // Categorías mejoradas
+  categoriesContainer: {
+    marginBottom: Spacing.md,
+  },
+  categoriesContent: {
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  categoryButton: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadows.small,
+  },
+  categoryButtonActive: {
+    borderColor: 'transparent',
+  },
+  categoryGradient: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+  },
+  categoryText: {
+    color: Colors.textSecondary,
+    fontWeight: '600',
+    fontSize: FontSizes.sm,
+  },
+  categoryTextActive: {
+    color: 'white',
+    fontWeight: '700',
+    fontSize: FontSizes.sm,
+  },
+  
+  // Lista de productos
+  productsList: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+  },
+  row: {
+    justifyContent: 'space-between',
   },
 });
